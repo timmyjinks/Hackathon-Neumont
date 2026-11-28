@@ -1,0 +1,3 @@
+{@body const lesson = DIL.useAppData((data) => data.lesson)}
+<title size="lg">{lesson.title}</title>
+<flow-diagram />

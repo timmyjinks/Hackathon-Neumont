@@ -13,7 +13,7 @@ import { isCallId } from "@/lib/calls";
 const GENERATION_TIMEOUT_MS = 60_000;
 const SELECTION_LIFETIME_MS = 60 * 60_000;
 const formats = [
-  { format: "concept_map", label: "Concept map" },
+  { format: ["flow_diagram", "concept_map"], label: "Concept map" },
   { format: "illustration", label: "Illustration" },
   { format: "worked_example", label: "Worked example" },
 ] as const;
@@ -107,7 +107,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/call
     }
     const expiresAt = Date.now() + SELECTION_LIFETIME_MS;
     const options: CallVisualOption[] = graphs.map((graph, index) => ({
-      label: formats[index].label,
+      label: graph.visual?.kind === "flow_diagram" ? "Flow diagram" : formats[index].label,
       graph,
       selection: {
         expiresAt,

@@ -57,9 +57,19 @@ Neon Auth's trusted domains before testing the call on two devices.
 Participants share completed transcript lines with everyone connected to the call.
 Press **V** or select **Create visual** to extract keyphrases from the recent
 conversation in your browser. Select the suggested phrases to include or add your
-own, then select **Generate visual**. Preview the concept map, illustration, and
-worked example. Select **Share this visual** to send your pick to everyone in the
+own, then select **Generate visual**. Preview a flow diagram or concept map,
+an illustration, and a worked example. Select **Share this visual** to send your pick to everyone in the
 room, including participants who join after it is shared.
+
+OpenUI renders worked examples, flow diagrams, and comparison tables in the
+private preview and shared call. Each participant controls their own steps.
+
+For a local comparison without a call, run `pnpm dev` and open
+`/visual-test`. The page starts with an auth flow example. Enter a topic and
+leave **Auto** selected to let the model choose a flow diagram, worked example,
+or comparison. The model can add icons to individual stages.
+For a flow diagram, choose **Open in tldraw** to try the same stages and
+connections as editable shapes in a local whiteboard.
 
 Set `CEREBRAS_API_KEY` in the server environment. For local development, export
 the DistilBERT model to the default directory used by the app:

@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cross-Origin-Embedder-Policy", value: "require-corp" }],
       },
       {
+        source: "/dil-replica/runner.html",
+        headers: [
+          { key: "Cross-Origin-Embedder-Policy", value: "require-corp" },
+          { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+        ],
+      },
+      {
         // Next emits the keyphrase worker bootstrap alongside its JavaScript chunks.
         source: "/_next/static/chunks/:asset*",
         headers: [{ key: "Cross-Origin-Embedder-Policy", value: "require-corp" }],

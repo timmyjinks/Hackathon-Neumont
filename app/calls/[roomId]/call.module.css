@@ -152,6 +152,133 @@
   color: #1c1d22;
 }
 
+.openUiStepControls button {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.openUiLesson {
+  display: grid;
+  gap: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.openUiLesson :is(h3, h4, p) {
+  margin: 0;
+}
+
+.openUiLesson h3 { font-size: 1.25rem; }
+
+.openUiExample {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #dcdfe8;
+  border-radius: 0.65rem;
+}
+
+.openUiStepHeader,
+.openUiStepControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.openUiStepHeader span {
+  color: #52576b;
+  font-size: 0.875rem;
+}
+
+.openUiCells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.625rem;
+  margin: 0;
+  border-radius: 0.5rem;
+  background: #f5f6fa;
+  list-style: none;
+  font-family: ui-monospace, monospace;
+}
+
+.openUiCells li {
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 0.6rem;
+  border: 1px solid #dcdfe8;
+  border-radius: 0.35rem;
+  background: #fff;
+}
+
+.openUiCells li:has(mark) {
+  border-color: #b9b3f6;
+  background: #ebe9ff;
+}
+
+.openUiCells [data-muted="true"] {
+  background: #f5f6fa;
+  color: #6a7082;
+  text-decoration: line-through;
+}
+
+.openUiCells mark {
+  background: transparent;
+  color: #302896;
+  font-weight: 700;
+}
+
+.openUiStepControls button { border-color: #c4c4dc; }
+.openUiStepControls button:last-child { background: #403cb5; color: #fff; }
+.openUiStepControls button:disabled { opacity: 0.5; cursor: default; }
+
+.openUiTable {
+  overflow-x: auto;
+  border: 1px solid #dcdfe8;
+  border-radius: 0.5rem;
+}
+
+.openUiTable table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.openUiTable :is(th, td) {
+  padding: 0.625rem;
+  border-bottom: 1px solid #dcdfe8;
+}
+
+.openUiTable th { font-weight: 600; }
+.openUiTable thead { background: #f5f6fa; }
+.openUiTable tbody tr:last-child > * { border-bottom: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .openUiLesson > *,
+  .openUiCells li,
+  .openUiStepExplanation,
+  .openUiTable tbody tr {
+    animation: open-ui-reveal 280ms cubic-bezier(.2, .72, .26, 1) both;
+  }
+
+  .openUiLesson > :nth-child(2),
+  .openUiStepExplanation { animation-delay: 55ms; }
+  .openUiLesson > :nth-child(3) { animation-delay: 105ms; }
+}
+
+@keyframes open-ui-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .visualDialog {
   box-sizing: border-box;
   width: min(36rem, calc(100% - 2rem));

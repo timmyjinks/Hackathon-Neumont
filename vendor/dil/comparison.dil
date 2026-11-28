@@ -1,0 +1,18 @@
+{@body const lesson = DIL.useAppData((data) => data.lesson)}
+<title size="lg">{lesson.title}</title>
+<table>
+  <table-row header>
+    <table-cell>Criterion</table-cell>
+    {#each lesson.concepts as concept}
+      <table-cell>{concept}</table-cell>
+    {/each}
+  </table-row>
+  {#each lesson.rows as row}
+    <table-row>
+      <table-cell>{row.criterion}</table-cell>
+      {#each row.values as value}
+        <table-cell>{value}</table-cell>
+      {/each}
+    </table-row>
+  {/each}
+</table>

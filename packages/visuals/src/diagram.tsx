@@ -6,9 +6,12 @@ import {
 } from "@xyflow/react";
 import { useEffect, useMemo, useRef, type CSSProperties, type ReactElement } from "react";
 import type { DiagramGraph } from "./graph.js";
+import { FlowDiagram } from "./flow-diagram.js";
 import { TeachingAidPanel, type TeachingAidNode } from "./teaching-aid.js";
 
 export type { DiagramGraph, TeachingVisual } from "./graph.js";
+export { FLOW_ICONS } from "./graph.js";
+export { FlowDiagram } from "./flow-diagram.js";
 
 export type DiagramViewport = { centerX: number; centerY: number; zoom: number };
 
@@ -121,7 +124,9 @@ function layoutNodes(concepts: DiagramGraph["nodes"]): Node[] {
 
 /** Render a teaching visual with pan and zoom. Import `visuals/style.css` in the host app. */
 export function ConceptDiagram({ graph, height = 480, viewport, onViewportChange }: ConceptDiagramProps): ReactElement {
-  const visual = graph.visual?.kind === "concept_map" ? undefined : graph.visual;
+  const visual = graph.visual?.kind === "concept_map" || graph.visual?.kind === "flow_diagram"
+    ? undefined
+    : graph.visual;
   const graphKey = useMemo(() => JSON.stringify(graph), [graph]);
   const nodes = useMemo<Node[]>(() => {
     if (!visual) return layoutNodes(graph.nodes);
@@ -146,6 +151,15 @@ export function ConceptDiagram({ graph, height = 480, viewport, onViewportChange
       labelBgPadding: [5, 3],
     }));
   }, [graph.edges, visual]);
+
+  if (graph.visual?.kind === "flow_diagram") {
+    return (
+      <figure style={{ margin: 0 }}>
+        <figcaption style={{ fontWeight: 600, marginBottom: 8 }}>{graph.title}</figcaption>
+        <FlowDiagram graph={graph} icons={graph.visual.icons} />
+      </figure>
+    );
+  }
 
   return (
     <figure style={{ margin: 0 }}>

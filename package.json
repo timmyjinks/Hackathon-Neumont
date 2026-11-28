@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter distilbert --filter visuals run build && next dev",
-    "build": "pnpm --filter distilbert --filter visuals run build && next build",
+    "dev": "pnpm dil:build && pnpm --filter distilbert --filter visuals run build && next dev",
+    "build": "pnpm dil:build && pnpm --filter distilbert --filter visuals run build && next build",
+    "dil:build": "node vendor/dil/build.mjs",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
@@ -16,6 +17,7 @@
     "@neon/auth": "^0.8.2",
     "@neon/config": "^1.14.8",
     "@neon/env": "^2.1.11",
+    "@openuidev/react-lang": "1.2.0",
     "distilbert": "workspace:*",
     "ide": "workspace:*",
     "livekit-client": "^2.25.0",
@@ -25,7 +27,8 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "visuals": "workspace:*",
-    "yjs": "^13.6.33"
+    "yjs": "^13.6.33",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20",

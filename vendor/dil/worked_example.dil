@@ -1,0 +1,23 @@
+{@body const lesson = DIL.useAppData((data) => data.lesson)}
+{@body const [step, setStep] = DIL.useState(0)}
+{@body const snapshot = lesson.steps[step]}
+<title size="lg">{lesson.title}</title>
+<text>{lesson.setup}</text>
+<box border padding={4} gap={3} radius="lg">
+  <row align="center" justify="between" wrap gap={2}>
+    <title size="sm">{snapshot.label}</title>
+    <caption>{"Step " + (step + 1) + " of " + lesson.steps.length}</caption>
+  </row>
+  <row background="muted" wrap gap={2}>
+    {#each snapshot.cells.map((value, index) => ({ value, highlighted: snapshot.highlight.includes(index), muted: snapshot.muted?.includes(index) })) as cell}
+      <box background={cell.highlighted ? "accent" : cell.muted ? "faded" : "surface"} border radius="sm" padding={2}>
+        <text>{cell.highlighted ? "● " + cell.value : cell.value}</text>
+      </box>
+    {/each}
+  </row>
+  <text>{snapshot.explanation}</text>
+  <row justify="between" wrap gap={2}>
+    <button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous</button>
+    <button disabled={step === lesson.steps.length - 1} onClick={() => setStep(step + 1)}>Next</button>
+  </row>
+</box>
