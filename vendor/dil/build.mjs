@@ -4,7 +4,7 @@ import sandbox from "./upstream/server/sandbox/frame.js";
 
 const output = new URL("../../public/dil-replica/", import.meta.url);
 const programs = {};
-for (const kind of ["worked_example", "comparison"]) {
+for (const kind of ["worked_example", "comparison", "flow_diagram"]) {
   const source = readFileSync(new URL(`${kind}.dil`, import.meta.url), "utf8");
   const { code, constants, diagnostics } = compiler.compile(source);
   if (diagnostics.length) {

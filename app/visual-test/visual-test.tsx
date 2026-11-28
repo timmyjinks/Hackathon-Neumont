@@ -5,9 +5,26 @@ import type { DiagramGraph } from "visuals/react";
 import { LessonVisual } from "../calls/[roomId]/lesson-visual";
 import styles from "./visual-test.module.css";
 
+const authExample: DiagramGraph = {
+  title: "How sign-in moves through the app",
+  visual: { kind: "flow_diagram" },
+  nodes: [
+    { id: "browser", label: "Browser", description: "User submits the sign-in form", level: 0 },
+    { id: "next", label: "Next.js app", description: "Receives the request at the auth route", level: 1 },
+    { id: "auth", label: "Neon Auth", description: "Verifies the login and manages the session", level: 2 },
+    { id: "db", label: "Neon PostgreSQL", description: "Stores users, accounts, and sessions", level: 3 },
+  ],
+  edges: [
+    { source: "browser", target: "next", label: "Email and password" },
+    { source: "next", target: "auth", label: "Sign-in request" },
+    { source: "auth", target: "db", label: "Save session" },
+    { source: "next", target: "browser", label: "Session cookie" },
+  ],
+};
+
 export function VisualTest() {
   const [prompt, setPrompt] = useState("");
-  const [graph, setGraph] = useState<DiagramGraph>();
+  const [graph, setGraph] = useState(authExample);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -46,7 +63,7 @@ export function VisualTest() {
           <textarea
             value={prompt}
             onChange={(event) => setPrompt(event.target.value)}
-            placeholder="Show how binary search finds 11 in a sorted list"
+            placeholder="Show how sign-in works in a Next.js app that uses Neon Auth"
             rows={3}
             maxLength={1000}
             required
@@ -56,6 +73,7 @@ export function VisualTest() {
           <label>
             Format
             <select name="format">
+              <option value="flow_diagram">Flow diagram</option>
               <option value="worked_example">Worked example</option>
               <option value="comparison">Comparison table</option>
             </select>
@@ -66,17 +84,16 @@ export function VisualTest() {
         </div>
       </form>
       {error && <p role="alert">{error}</p>}
+      {graph === authExample && <p>Showing the built-in auth example. Enter a prompt to generate your own.</p>}
       <div className={styles.results} aria-busy={busy}>
-        {graph && <>
-          <section className={styles.panel} aria-labelledby="test-dil-heading">
-            <h2 id="test-dil-heading">DIL replica</h2>
-            <LessonVisual graph={graph} renderer="dil" />
-          </section>
-          <section className={styles.panel} aria-labelledby="test-openui-heading">
-            <h2 id="test-openui-heading">OpenUI</h2>
-            <LessonVisual graph={graph} renderer="openui" />
-          </section>
-        </>}
+        <section className={styles.panel} aria-labelledby="test-dil-heading">
+          <h2 id="test-dil-heading">DIL replica</h2>
+          <LessonVisual graph={graph} renderer="dil" />
+        </section>
+        <section className={styles.panel} aria-labelledby="test-openui-heading">
+          <h2 id="test-openui-heading">OpenUI</h2>
+          <LessonVisual graph={graph} renderer="openui" />
+        </section>
       </div>
     </main>
   );

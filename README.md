@@ -67,7 +67,8 @@ private preview or after sharing. The renderer selection and step controls apply
 only to your view. See the [DIL replica notes](vendor/dil/README.md) for setup.
 
 For a local comparison without a call, run `pnpm dev` and open
-`/visual-test`. Enter a topic to generate one lesson and see it in both renderers.
+`/visual-test`. The page starts with an auth flow example. Enter a topic to
+generate a flow diagram, worked example, or comparison in both renderers.
 
 Set `CEREBRAS_API_KEY` in the server environment. For local development, export
 the DistilBERT model to the default directory used by the app:

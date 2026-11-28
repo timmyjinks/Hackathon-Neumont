@@ -13,7 +13,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const prompt = typeof body?.prompt === "string" ? body.prompt.trim() : "";
   const format = body?.format;
-  if (!prompt || prompt.length > 1000 || (format !== "worked_example" && format !== "comparison")) {
+  if (!prompt || prompt.length > 1000 ||
+      (format !== "flow_diagram" && format !== "worked_example" && format !== "comparison")) {
     return Response.json({ error: "Enter a topic up to 1,000 characters and choose a format." }, { status: 400 });
   }
   if (!process.env.CEREBRAS_API_KEY) {

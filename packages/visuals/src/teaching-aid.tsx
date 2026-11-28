@@ -2,7 +2,7 @@ import type { Node, NodeProps } from "@xyflow/react";
 import type { DiagramGraph, TeachingVisual } from "./graph.js";
 import { Illustration } from "./illustration.js";
 
-export type TeachingAid = Exclude<TeachingVisual, { kind: "concept_map" }>;
+export type TeachingAid = Exclude<TeachingVisual, { kind: "concept_map" | "flow_diagram" }>;
 
 export type TeachingAidNode = Node<{
   visual: TeachingAid;

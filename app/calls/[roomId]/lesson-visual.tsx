@@ -2,7 +2,7 @@
 
 import { createElement, useState } from "react";
 import dynamic from "next/dynamic";
-import type { DiagramGraph } from "visuals/react";
+import { FlowDiagram, type DiagramGraph } from "visuals/react";
 import type { TeachingLesson } from "./openui-lesson";
 import styles from "./call.module.css";
 
@@ -30,13 +30,17 @@ export function LessonVisual({
   const active = renderer ?? selected;
   const fallback = <ConceptDiagram graph={graph} height={height} />;
   const visual = graph.visual;
-  if (visual?.kind !== "worked_example" && visual?.kind !== "comparison") return fallback;
+  if (visual?.kind !== "worked_example" && visual?.kind !== "comparison" && visual?.kind !== "flow_diagram") {
+    return fallback;
+  }
 
   const lesson: TeachingLesson = visual.kind === "comparison"
     ? { ...visual, title: graph.title, concepts: visual.conceptIds.map((id) =>
       graph.nodes.find((node) => node.id === id)?.label ?? id
     ) }
-    : { ...visual, title: graph.title };
+    : visual.kind === "flow_diagram"
+      ? { ...visual, title: graph.title, nodes: graph.nodes, edges: graph.edges }
+      : { ...visual, title: graph.title };
   const data = JSON.stringify(lesson);
 
   return (
@@ -48,7 +52,11 @@ export function LessonVisual({
       {active === "dil" ? (
         <>
           <script type="module" src="/dil-replica/teaching-aid.js" async />
-          {createElement("dil-teaching-aid", { key: data, "data-lesson": data }, fallback)}
+          {createElement("dil-teaching-aid", { key: data, "data-lesson": data },
+            visual.kind === "flow_diagram"
+              ? <div slot="flow-diagram"><FlowDiagram graph={graph} /></div>
+              : fallback
+          )}
         </>
       ) : <OpenUiLesson key={data} lesson={lesson} />}
     </>

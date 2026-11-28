@@ -2,12 +2,13 @@
 
 import { createLibrary, defineComponent, reactive, Renderer, useStateField } from "@openuidev/react-lang";
 import { z } from "zod/v4";
-import type { TeachingVisual } from "visuals/react";
+import { FlowDiagram, type DiagramGraph, type TeachingVisual } from "visuals/react";
 import styles from "./call.module.css";
 
 export type TeachingLesson = { title: string } & (
   | Extract<TeachingVisual, { kind: "worked_example" }>
   | (Extract<TeachingVisual, { kind: "comparison" }> & { concepts: string[] })
+  | (Extract<TeachingVisual, { kind: "flow_diagram" }> & Pick<DiagramGraph, "nodes" | "edges">)
 );
 
 const WorkedExample = defineComponent({
@@ -24,7 +25,7 @@ const WorkedExample = defineComponent({
       explanation: z.string(),
     })).min(1),
   }),
-  component: ({ props }) => {
+  component: function WorkedExampleContent({ props }) {
     const { value, setValue } = useStateField("lesson-step", props.step);
     const step = typeof value === "number" ? value : 0;
     const snapshot = props.steps[step];
@@ -88,10 +89,21 @@ const Comparison = defineComponent({
   ),
 });
 
+const Flow = defineComponent({
+  name: "FlowDiagram",
+  description: "A sequence of stages with labeled request and return arrows.",
+  props: z.object({
+    title: z.string(),
+    nodes: z.array(z.object({ id: z.string(), label: z.string(), description: z.string(), level: z.number() })),
+    edges: z.array(z.object({ source: z.string(), target: z.string(), label: z.string() })),
+  }),
+  component: ({ props }) => <FlowDiagram graph={props} />,
+});
+
 const Lesson = defineComponent({
   name: "Lesson",
   description: "A titled teaching aid.",
-  props: z.object({ title: z.string(), content: z.union([WorkedExample.ref, Comparison.ref]) }),
+  props: z.object({ title: z.string(), content: z.union([WorkedExample.ref, Comparison.ref, Flow.ref]) }),
   component: ({ props, renderNode }) => (
     <div className={styles.openUiLesson}>
       <h3>{props.title}</h3>
@@ -100,11 +112,14 @@ const Lesson = defineComponent({
   ),
 });
 
-const library = createLibrary({ components: [Lesson, WorkedExample, Comparison], root: "Lesson" });
+const library = createLibrary({ components: [Lesson, WorkedExample, Comparison, Flow], root: "Lesson" });
 
 function lessonSource(lesson: TeachingLesson) {
   const title = JSON.stringify(lesson.title);
   const root = `root = Lesson(${title}, content)`;
+  if (lesson.kind === "flow_diagram") {
+    return `${root}\ncontent = FlowDiagram(${title}, ${JSON.stringify(lesson.nodes)}, ${JSON.stringify(lesson.edges)})`;
+  }
   if (lesson.kind === "comparison") {
     return `${root}\ncontent = Comparison(${title}, ${JSON.stringify(lesson.concepts)}, ${JSON.stringify(lesson.rows)})`;
   }

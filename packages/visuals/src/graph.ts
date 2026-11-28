@@ -16,6 +16,7 @@ export interface DiagramGraph {
 
 export type TeachingVisual =
   | { kind: "concept_map" }
+  | { kind: "flow_diagram" }
   | IllustrationVisual
   | { kind: "comparison"; conceptIds: string[]; rows: { criterion: string; values: string[] }[] }
   | {
@@ -97,6 +98,12 @@ export const diagramSchema = {
     },
     visual: {
       anyOf: [
+        {
+          type: "object",
+          additionalProperties: false,
+          required: ["kind"],
+          properties: { kind: { type: "string", enum: ["flow_diagram"] } },
+        },
         {
           type: "object",
           additionalProperties: false,
@@ -276,6 +283,7 @@ function readVisual(value: unknown, nodeIds: ReadonlySet<string>): TeachingVisua
     case "illustration":
       return readIllustration(value.panels);
     case "concept_map":
+    case "flow_diagram":
       return { kind: value.kind };
     case "comparison": {
       if (!Array.isArray(value.conceptIds) || value.conceptIds.length < 2 || !Array.isArray(value.rows) || !value.rows.length) {
