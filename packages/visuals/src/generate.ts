@@ -12,12 +12,14 @@ Choose the visual.kind that best explains the topic:
 
 In all formats include concept nodes with unique IDs and concise definitions for accessible and alternate renderers. Cover the substantive keywords and add only useful edges. Return only the requested JSON.`;
 
+type VisualKind = NonNullable<DiagramGraph["visual"]>["kind"];
+
 export interface GenerateDiagramOptions {
   /** Defaults to CEREBRAS_API_KEY on the server. */
   apiKey?: string;
   signal?: AbortSignal;
-  /** Require a particular teaching visual format. */
-  format?: NonNullable<DiagramGraph["visual"]>["kind"];
+  /** Require one format or let the model select from a set. */
+  format?: VisualKind | readonly VisualKind[];
 }
 
 /** Generate serializable diagram data for a server response or custom renderer. */
@@ -37,14 +39,18 @@ export async function generateDiagramData(
     throw new TypeError("Provide at least one nonempty keyword.");
   }
 
-  const formatSchema = diagramSchema.properties.visual.anyOf.find((schema) =>
-    schema.properties.kind.enum[0] === format
-  );
-  const schema = formatSchema
-    ? { ...diagramSchema, properties: { ...diagramSchema.properties, visual: formatSchema } }
+  const allowed = typeof format === "string" ? [format] : format;
+  const variants = allowed?.length ? diagramSchema.properties.visual.anyOf.filter((variant) =>
+    allowed.some((kind) => kind === variant.properties.kind.enum[0])
+  ) : [];
+  const schema = variants.length
+    ? {
+      ...diagramSchema,
+      properties: { ...diagramSchema.properties, visual: variants.length === 1 ? variants[0] : { anyOf: variants } },
+    }
     : diagramSchema;
-  const prompt = format
-    ? `${TEACHING_PROMPT}\nUse the "${format}" format for this visual.`
+  const prompt = allowed?.length
+    ? `${TEACHING_PROMPT}\nChoose from these formats only: ${allowed.join(", ")}.`
     : TEACHING_PROMPT;
   const client = new Cerebras({ apiKey, warmTCPConnection: false });
   const completion = await client.chat.completions.create({
@@ -69,8 +75,8 @@ export async function generateDiagramData(
   }
 
   const diagram = parseDiagram(choice.message.content);
-  if (format && diagram.visual?.kind !== format) {
-    throw new Error(`Qwen did not return the requested ${format} visual.`);
+  if (allowed?.length && (!diagram.visual || !allowed.includes(diagram.visual.kind))) {
+    throw new Error(`Qwen did not return an allowed visual format (${allowed.join(", ")}).`);
   }
   return diagram;
 }

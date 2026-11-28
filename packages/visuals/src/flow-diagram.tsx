@@ -28,7 +28,7 @@ function textLines(text: string, columns: number, limit: number) {
   return lines;
 }
 
-export function FlowDiagram({ graph }: { graph: FlowGraph }) {
+export function FlowDiagram({ graph, reveal }: { graph: FlowGraph; reveal?: boolean }) {
   const id = useId();
   const nodes = [...graph.nodes].sort((a, b) => a.level - b.level);
   const positions = new Map(nodes.map((node, index) => [node.id, index]));
@@ -49,6 +49,7 @@ export function FlowDiagram({ graph }: { graph: FlowGraph }) {
 
   return (
     <svg
+      className={reveal ? "visuals-flow-reveal" : undefined}
       role="img"
       aria-labelledby={`${id}-title ${id}-description`}
       viewBox={`0 0 ${width} ${height}`}
@@ -70,7 +71,7 @@ export function FlowDiagram({ graph }: { graph: FlowGraph }) {
       {nodes.map((node, index) => {
         const y = top + index * spacing;
         return (
-          <g key={node.id}>
+          <g key={node.id} className="visuals-flow-stage" style={{ animationDelay: `${40 + Math.min(index, 6) * 75}ms` }}>
             <rect x={outer} y={y} width={cardWidth} height={cardHeight} rx="10" fill="#1c2b44" stroke="#7793be" />
             <text x={center} y={y + 28} textAnchor="middle" fill="#f1f6ff" fontSize="17" fontWeight="650">
               {textLines(node.label, 29, 1)[0]}
@@ -92,15 +93,17 @@ export function FlowDiagram({ graph }: { graph: FlowGraph }) {
         const color = straight ? forwardColor : returnColor;
         const labelX = straight ? center + 12 : rail + (right ? 7 : -7);
         const labelY = (startY + endY) / 2 + (straight ? 4 : lane * 20 - 5);
+        const delay = straight ? 65 + Math.min(start, 6) * 75 : 125 + Math.min(Math.max(start, end), 6) * 75;
 
         return (
-          <g key={index} data-flow-edge={label}>
+          <g key={index} data-flow-edge={label} style={{ animationDelay: `${delay}ms` }}>
             <path
               d={straight ? `M ${center} ${startY} V ${endY}` : `M ${nodeSide} ${startY} H ${rail} V ${endY} H ${nodeSide}`}
               fill="none"
               stroke={color}
               strokeWidth="1.8"
               strokeLinejoin="round"
+              pathLength={reveal ? 1 : undefined}
               markerEnd={`url(#${id}-arrow-${straight ? 0 : 1})`}
             />
             <text x={labelX} y={labelY} textAnchor={straight || right ? "start" : "end"} fill={color} fontSize="12">

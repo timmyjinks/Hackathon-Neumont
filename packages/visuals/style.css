@@ -132,6 +132,29 @@
   border-block-end: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .visuals-flow-reveal .visuals-flow-stage,
+  .visuals-flow-reveal [data-flow-edge] {
+    animation: visuals-flow-fade 260ms ease-out both;
+  }
+
+  .visuals-flow-reveal [data-flow-edge] > path {
+    stroke-dasharray: 1;
+    animation: visuals-flow-draw 330ms cubic-bezier(.2, .72, .26, 1) both;
+    animation-delay: inherit;
+  }
+}
+
+@keyframes visuals-flow-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes visuals-flow-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
 .visuals-example-setup {
   margin: 0;
   padding: 14px 18px;

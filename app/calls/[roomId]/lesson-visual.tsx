@@ -1,12 +1,9 @@
 "use client";
 
-import { createElement, useState } from "react";
+import { createElement } from "react";
 import dynamic from "next/dynamic";
-import { FlowDiagram, type DiagramGraph } from "visuals/react";
+import { FlowDiagram, type ConceptDiagramProps } from "visuals/react";
 import type { TeachingLesson } from "./openui-lesson";
-import styles from "./call.module.css";
-
-type Renderer = "dil" | "openui";
 
 const ConceptDiagram = dynamic(() => import("visuals/react").then((module) => module.ConceptDiagram), {
   ssr: false,
@@ -19,16 +16,13 @@ const OpenUiLesson = dynamic(() => import("./openui-lesson").then((module) => mo
 
 export function LessonVisual({
   graph,
-  renderer,
+  renderer = "openui",
   height = "clamp(18rem, 52vh, 30rem)",
-}: {
-  graph: DiagramGraph;
-  renderer?: Renderer;
-  height?: string;
+  ...viewportProps
+}: ConceptDiagramProps & {
+  renderer?: "dil" | "openui";
 }) {
-  const [selected, setSelected] = useState<Renderer>("dil");
-  const active = renderer ?? selected;
-  const fallback = <ConceptDiagram graph={graph} height={height} />;
+  const fallback = <ConceptDiagram graph={graph} height={height} {...viewportProps} />;
   const visual = graph.visual;
   if (visual?.kind !== "worked_example" && visual?.kind !== "comparison" && visual?.kind !== "flow_diagram") {
     return fallback;
@@ -42,23 +36,16 @@ export function LessonVisual({
       ? { ...visual, title: graph.title, nodes: graph.nodes, edges: graph.edges }
       : { ...visual, title: graph.title };
   const data = JSON.stringify(lesson);
+  if (renderer === "openui") return <OpenUiLesson key={data} lesson={lesson} />;
 
   return (
     <>
-      {!renderer && <div className={styles.rendererOptions} role="group" aria-label="Visual renderer">
-        <button type="button" aria-pressed={active === "dil"} onClick={() => setSelected("dil")}>DIL replica</button>
-        <button type="button" aria-pressed={active === "openui"} onClick={() => setSelected("openui")}>OpenUI</button>
-      </div>}
-      {active === "dil" ? (
-        <>
-          <script type="module" src="/dil-replica/teaching-aid.js" async />
-          {createElement("dil-teaching-aid", { key: data, "data-lesson": data },
-            visual.kind === "flow_diagram"
-              ? <div slot="flow-diagram"><FlowDiagram graph={graph} /></div>
-              : fallback
-          )}
-        </>
-      ) : <OpenUiLesson key={data} lesson={lesson} />}
+      <script type="module" src="/dil-replica/teaching-aid.js" async />
+      {createElement("dil-teaching-aid", { key: data, "data-lesson": data },
+        visual.kind === "flow_diagram"
+          ? <div slot="flow-diagram"><FlowDiagram graph={graph} /></div>
+          : fallback
+      )}
     </>
   );
 }

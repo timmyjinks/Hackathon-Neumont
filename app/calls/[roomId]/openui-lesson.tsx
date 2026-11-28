@@ -38,18 +38,18 @@ const WorkedExample = defineComponent({
           <h4>{snapshot.label}</h4>
           <span role="status">Step {step + 1} of {props.steps.length}</span>
         </div>
-        <ul className={styles.openUiCells} aria-label="Values in this step">
+        <ul key={step} className={styles.openUiCells} aria-label="Values in this step">
           {snapshot.cells.map((cell, index) => {
             const highlighted = snapshot.highlight.includes(index);
             const muted = !highlighted && snapshot.muted?.includes(index);
             return (
-              <li key={index} data-muted={muted || undefined} aria-label={muted ? `${cell}, set aside` : undefined}>
+              <li key={index} style={{ animationDelay: `${Math.min(index, 7) * 25}ms` }} data-muted={muted || undefined} aria-label={muted ? `${cell}, set aside` : undefined}>
                 {highlighted ? <mark>{cell}</mark> : cell}
               </li>
             );
           })}
         </ul>
-        <p>{snapshot.explanation}</p>
+        <p key={step} className={styles.openUiStepExplanation}>{snapshot.explanation}</p>
         <div className={styles.openUiStepControls}>
           <button type="button" onClick={() => setValue(step - 1)} disabled={step === 0}>Previous</button>
           <button type="button" onClick={() => setValue(step + 1)} disabled={step === props.steps.length - 1}>Next</button>
@@ -78,7 +78,7 @@ const Comparison = defineComponent({
         </thead>
         <tbody>
           {props.rows.map((row, index) => (
-            <tr key={index}>
+            <tr key={index} style={{ animationDelay: `${Math.min(index, 5) * 45 + 70}ms` }}>
               <th scope="row">{row.criterion}</th>
               {row.values.map((value, column) => <td key={column}>{value}</td>)}
             </tr>
@@ -97,7 +97,7 @@ const Flow = defineComponent({
     nodes: z.array(z.object({ id: z.string(), label: z.string(), description: z.string(), level: z.number() })),
     edges: z.array(z.object({ source: z.string(), target: z.string(), label: z.string() })),
   }),
-  component: ({ props }) => <FlowDiagram graph={props} />,
+  component: ({ props }) => <FlowDiagram graph={props} reveal />,
 });
 
 const Lesson = defineComponent({
