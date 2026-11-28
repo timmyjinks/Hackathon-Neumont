@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type FormEvent } from "react";
 import { useConnectionState, useRemoteParticipants, useRoomInfo } from "@livekit/components-react";
 import { ConnectionState, RoomEvent } from "livekit-client";
-import dynamic from "next/dynamic";
 import type { DiagramGraph } from "visuals/react";
 import {
   MAX_VISUAL_KEYPHRASES,
@@ -11,13 +10,10 @@ import {
 } from "@/lib/call-visuals";
 import type { KeyphraseRequest, KeyphraseResult } from "./keyphrase-worker";
 import type { CallTranscriptLine } from "./use-shared-transcript";
+import { LessonVisual } from "./lesson-visual";
 import { useSharedVisualViewport } from "./use-shared-visual-viewport";
 import styles from "./call.module.css";
 
-const ConceptDiagram = dynamic(() => import("visuals/react").then((module) => module.ConceptDiagram), {
-  ssr: false,
-  loading: () => <p role="status">Loading visual…</p>,
-});
 const participantEvents = [RoomEvent.ParticipantAttributesChanged, RoomEvent.ParticipantNameChanged];
 const extractionError = "Could not extract keyphrases. You can add your own below.";
 
@@ -44,7 +40,7 @@ function SharedVisual({ graph, id, graphKey }: NonNullable<ReturnType<typeof rea
   const viewportProps = useSharedVisualViewport(id, graphKey);
 
   return <div className={styles.sharedGraph}>
-    <ConceptDiagram graph={graph} height="clamp(18rem, 52vh, 30rem)" {...viewportProps} />
+    <LessonVisual graph={graph} height="clamp(18rem, 52vh, 30rem)" {...viewportProps} />
   </div>;
 }
 
@@ -289,7 +285,7 @@ export function CallVisual({ roomId, lines }: { roomId: string; lines: CallTrans
               ))}
             </div>
             <div className={styles.sharedGraph} role="region" aria-label={`${preview.label} preview`}>
-              <ConceptDiagram key={preview.label} graph={preview.graph} height="clamp(13rem, 43dvh, 24rem)" />
+              <LessonVisual key={preview.label} graph={preview.graph} height="clamp(13rem, 43dvh, 24rem)" />
             </div>
             {error && <p role="alert">{error}</p>}
             <div className={styles.previewActions}>
