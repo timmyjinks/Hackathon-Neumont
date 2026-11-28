@@ -16,7 +16,7 @@ export interface DiagramGraph {
 
 export type TeachingVisual =
   | { kind: "concept_map" }
-  | { kind: "flow_diagram" }
+  | FlowVisual
   | IllustrationVisual
   | { kind: "comparison"; conceptIds: string[]; rows: { criterion: string; values: string[] }[] }
   | {
@@ -24,6 +24,14 @@ export type TeachingVisual =
     setup: string;
     steps: { label: string; cells: string[]; highlight: number[]; muted?: number[]; explanation: string }[];
   };
+
+export const FLOW_ICONS = ["browser", "server", "database", "shield", "queue", "file", "person"] as const;
+export type FlowIcon = (typeof FLOW_ICONS)[number];
+
+interface FlowVisual {
+  kind: "flow_diagram";
+  icons?: { nodeId: string; icon: FlowIcon }[];
+}
 
 const shapes = ["rectangle", "ellipse", "triangle", "diamond", "arrow_right", "arrow_left", "arrow_up", "arrow_down", "text"] as const;
 const colors = ["blue", "green", "gold", "purple", "gray"] as const;
@@ -101,8 +109,22 @@ export const diagramSchema = {
         {
           type: "object",
           additionalProperties: false,
-          required: ["kind"],
-          properties: { kind: { type: "string", enum: ["flow_diagram"] } },
+          required: ["kind", "icons"],
+          properties: {
+            kind: { type: "string", enum: ["flow_diagram"] },
+            icons: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["nodeId", "icon"],
+                properties: {
+                  nodeId: { type: "string" },
+                  icon: { type: "string", enum: FLOW_ICONS },
+                },
+              },
+            },
+          },
         },
         {
           type: "object",
@@ -283,8 +305,20 @@ function readVisual(value: unknown, nodeIds: ReadonlySet<string>): TeachingVisua
     case "illustration":
       return readIllustration(value.panels);
     case "concept_map":
-    case "flow_diagram":
       return { kind: value.kind };
+    case "flow_diagram": {
+      if (value.icons === undefined) return { kind: value.kind };
+      if (!Array.isArray(value.icons)) throw new Error("Qwen returned invalid flow icons.");
+      const icons: NonNullable<FlowVisual["icons"]> = [];
+      for (const entry of value.icons) {
+        if (!isRecord(entry) || typeof entry.nodeId !== "string") continue;
+        const icon = FLOW_ICONS.find((candidate) => candidate === entry.icon);
+        if (icon && nodeIds.has(entry.nodeId) && !icons.some(({ nodeId }) => nodeId === entry.nodeId)) {
+          icons.push({ nodeId: entry.nodeId, icon });
+        }
+      }
+      return { kind: value.kind, icons };
+    }
     case "comparison": {
       if (!Array.isArray(value.conceptIds) || value.conceptIds.length < 2 || !Array.isArray(value.rows) || !value.rows.length) {
         throw new Error("Qwen returned an incomplete comparison.");

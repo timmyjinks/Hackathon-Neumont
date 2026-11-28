@@ -2,7 +2,7 @@
 
 import { createLibrary, defineComponent, reactive, Renderer, useStateField } from "@openuidev/react-lang";
 import { z } from "zod/v4";
-import { FlowDiagram, type DiagramGraph, type TeachingVisual } from "visuals/react";
+import { FLOW_ICONS, FlowDiagram, type DiagramGraph, type TeachingVisual } from "visuals/react";
 import styles from "./call.module.css";
 
 export type TeachingLesson = { title: string } & (
@@ -96,8 +96,9 @@ const Flow = defineComponent({
     title: z.string(),
     nodes: z.array(z.object({ id: z.string(), label: z.string(), description: z.string(), level: z.number() })),
     edges: z.array(z.object({ source: z.string(), target: z.string(), label: z.string() })),
+    icons: z.array(z.object({ nodeId: z.string(), icon: z.enum(FLOW_ICONS) })),
   }),
-  component: ({ props }) => <FlowDiagram graph={props} reveal />,
+  component: ({ props }) => <FlowDiagram graph={props} icons={props.icons} reveal />,
 });
 
 const Lesson = defineComponent({
@@ -118,7 +119,7 @@ function lessonSource(lesson: TeachingLesson) {
   const title = JSON.stringify(lesson.title);
   const root = `root = Lesson(${title}, content)`;
   if (lesson.kind === "flow_diagram") {
-    return `${root}\ncontent = FlowDiagram(${title}, ${JSON.stringify(lesson.nodes)}, ${JSON.stringify(lesson.edges)})`;
+    return `${root}\ncontent = FlowDiagram(${title}, ${JSON.stringify(lesson.nodes)}, ${JSON.stringify(lesson.edges)}, ${JSON.stringify(lesson.icons ?? [])})`;
   }
   if (lesson.kind === "comparison") {
     return `${root}\ncontent = Comparison(${title}, ${JSON.stringify(lesson.concepts)}, ${JSON.stringify(lesson.rows)})`;

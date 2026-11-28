@@ -65,8 +65,9 @@ OpenUI renders worked examples, flow diagrams, and comparison tables in the
 private preview and shared call. Each participant controls their own steps.
 
 For a local comparison without a call, run `pnpm dev` and open
-`/visual-test`. The page starts with an auth flow example. Enter a topic to
-generate a flow diagram, worked example, or comparison in both renderers.
+`/visual-test`. The page starts with an auth flow example. Enter a topic and
+leave **Auto** selected to let the model choose a flow diagram, worked example,
+or comparison. The model can add icons to individual stages.
 For a flow diagram, choose **Open in tldraw** to try the same stages and
 connections as editable shapes in a local whiteboard.
 

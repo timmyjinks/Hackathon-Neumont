@@ -1,5 +1,5 @@
 import { useId } from "react";
-import type { DiagramGraph } from "./graph.js";
+import type { DiagramGraph, FlowIcon } from "./graph.js";
 
 type FlowGraph = Pick<DiagramGraph, "title" | "nodes" | "edges">;
 
@@ -9,6 +9,15 @@ const spacing = 134;
 const top = 18;
 const forwardColor = "#a6b8d1";
 const returnColor = "#6ee2c5";
+const iconPaths: Record<FlowIcon, string> = {
+  browser: "M3 5h18v14H3z M3 9h18 M6 7h1m2 0h1",
+  server: "M4 5h16v5H4z M4 14h16v5H4z M7 7.5h1m-1 9h1",
+  database: "M4 7c0-4 16-4 16 0s-16 4-16 0v10c0 4 16 4 16 0V7 M4 12c0 4 16 4 16 0",
+  shield: "M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z M9 12l2 2 4-4",
+  queue: "M4 5h16v3H4z M4 11h16v3H4z M4 17h16v3H4z",
+  file: "M6 3h8l4 4v14H6z M14 3v5h4 M9 13h6m-6 4h6",
+  person: "M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2",
+};
 
 function textLines(text: string, columns: number, limit: number) {
   const lines = [""];
@@ -28,10 +37,19 @@ function textLines(text: string, columns: number, limit: number) {
   return lines;
 }
 
-export function FlowDiagram({ graph, reveal }: { graph: FlowGraph; reveal?: boolean }) {
+export function FlowDiagram({
+  graph,
+  icons,
+  reveal,
+}: {
+  graph: FlowGraph;
+  icons?: readonly { nodeId: string; icon: FlowIcon }[];
+  reveal?: boolean;
+}) {
   const id = useId();
   const nodes = [...graph.nodes].sort((a, b) => a.level - b.level);
   const positions = new Map(nodes.map((node, index) => [node.id, index]));
+  const nodeIcons = new Map(icons?.map(({ nodeId, icon }) => [nodeId, icon]));
   const straightLinks = new Set<number>();
   const links = graph.edges.flatMap(({ source, target, label }) => {
     const start = positions.get(source);
@@ -70,14 +88,22 @@ export function FlowDiagram({ graph, reveal }: { graph: FlowGraph; reveal?: bool
       <rect width={width} height={height} fill="#101b2d" />
       {nodes.map((node, index) => {
         const y = top + index * spacing;
+        const icon = nodeIcons.get(node.id);
+        const textX = icon ? center + 16 : center;
         return (
           <g key={node.id} className="visuals-flow-stage" style={{ animationDelay: `${40 + Math.min(index, 6) * 75}ms` }}>
             <rect x={outer} y={y} width={cardWidth} height={cardHeight} rx="10" fill="#1c2b44" stroke="#7793be" />
-            <text x={center} y={y + 28} textAnchor="middle" fill="#f1f6ff" fontSize="17" fontWeight="650">
-              {textLines(node.label, 29, 1)[0]}
+            {icon && (
+              <g aria-hidden="true" data-flow-icon={icon} transform={`translate(${outer + 13} ${y + 22})`}>
+                <rect width="30" height="30" rx="7" fill="#2c4367" />
+                <path d={iconPaths[icon]} transform="translate(3 3)" fill="none" stroke="#a9ddff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </g>
+            )}
+            <text x={textX} y={y + 28} textAnchor="middle" fill="#f1f6ff" fontSize="17" fontWeight="650">
+              {textLines(node.label, icon ? 25 : 29, 1)[0]}
             </text>
-            <text x={center} y={y + 47} textAnchor="middle" fill="#bbcbe2" fontSize="13">
-              {textLines(node.description, 38, 2).map((line, index) => <tspan key={index} x={center} dy={index ? 15 : 0}>{line}</tspan>)}
+            <text x={textX} y={y + 47} textAnchor="middle" fill="#bbcbe2" fontSize="13">
+              {textLines(node.description, icon ? 34 : 38, 2).map((line, index) => <tspan key={index} x={textX} dy={index ? 15 : 0}>{line}</tspan>)}
             </text>
           </g>
         );

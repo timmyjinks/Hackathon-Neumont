@@ -56,6 +56,7 @@ export function VisualTest() {
           <label>
             Format
             <select name="format">
+              <option value="auto">Auto</option>
               <option value="flow_diagram">Flow diagram</option>
               <option value="worked_example">Worked example</option>
               <option value="comparison">Comparison table</option>

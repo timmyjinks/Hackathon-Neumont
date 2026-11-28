@@ -43,7 +43,7 @@ export function LessonVisual({
       <script type="module" src="/dil-replica/teaching-aid.js" async />
       {createElement("dil-teaching-aid", { key: data, "data-lesson": data },
         visual.kind === "flow_diagram"
-          ? <div slot="flow-diagram"><FlowDiagram graph={graph} /></div>
+          ? <div slot="flow-diagram"><FlowDiagram graph={graph} icons={visual.icons} /></div>
           : fallback
       )}
     </>

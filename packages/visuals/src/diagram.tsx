@@ -10,6 +10,7 @@ import { FlowDiagram } from "./flow-diagram.js";
 import { TeachingAidPanel, type TeachingAidNode } from "./teaching-aid.js";
 
 export type { DiagramGraph, TeachingVisual } from "./graph.js";
+export { FLOW_ICONS } from "./graph.js";
 export { FlowDiagram } from "./flow-diagram.js";
 
 export type DiagramViewport = { centerX: number; centerY: number; zoom: number };
@@ -155,7 +156,7 @@ export function ConceptDiagram({ graph, height = 480, viewport, onViewportChange
     return (
       <figure style={{ margin: 0 }}>
         <figcaption style={{ fontWeight: 600, marginBottom: 8 }}>{graph.title}</figcaption>
-        <FlowDiagram graph={graph} />
+        <FlowDiagram graph={graph} icons={graph.visual.icons} />
       </figure>
     );
   }
