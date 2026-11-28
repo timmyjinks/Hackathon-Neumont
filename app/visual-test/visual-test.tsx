@@ -1,26 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { DiagramGraph } from "visuals/react";
 import { LessonVisual } from "../calls/[roomId]/lesson-visual";
+import { authExample } from "./auth-example";
 import styles from "./visual-test.module.css";
-
-const authExample: DiagramGraph = {
-  title: "How sign-in moves through the app",
-  visual: { kind: "flow_diagram" },
-  nodes: [
-    { id: "browser", label: "Browser", description: "User submits the sign-in form", level: 0 },
-    { id: "next", label: "Next.js app", description: "Receives the request at the auth route", level: 1 },
-    { id: "auth", label: "Neon Auth", description: "Verifies the login and manages the session", level: 2 },
-    { id: "db", label: "Neon PostgreSQL", description: "Stores users, accounts, and sessions", level: 3 },
-  ],
-  edges: [
-    { source: "browser", target: "next", label: "Email and password" },
-    { source: "next", target: "auth", label: "Sign-in request" },
-    { source: "auth", target: "db", label: "Save session" },
-    { source: "next", target: "browser", label: "Session cookie" },
-  ],
-};
 
 export function VisualTest() {
   const [prompt, setPrompt] = useState("");
@@ -85,6 +68,16 @@ export function VisualTest() {
       </form>
       {error && <p role="alert">{error}</p>}
       {graph === authExample && <p>Showing the built-in auth example. Enter a prompt to generate your own.</p>}
+      {graph.visual?.kind === "flow_diagram" && (
+        <a
+          className={styles.whiteboardLink}
+          href={`/visual-test/whiteboard#${encodeURIComponent(JSON.stringify(graph))}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open in tldraw
+        </a>
+      )}
       <div className={styles.results} aria-busy={busy}>
         <section className={styles.panel} aria-labelledby="test-dil-heading">
           <h2 id="test-dil-heading">DIL replica</h2>

@@ -67,6 +67,8 @@ private preview and shared call. Each participant controls their own steps.
 For a local comparison without a call, run `pnpm dev` and open
 `/visual-test`. The page starts with an auth flow example. Enter a topic to
 generate a flow diagram, worked example, or comparison in both renderers.
+For a flow diagram, choose **Open in tldraw** to try the same stages and
+connections as editable shapes in a local whiteboard.
 
 Set `CEREBRAS_API_KEY` in the server environment. For local development, export
 the DistilBERT model to the default directory used by the app:
